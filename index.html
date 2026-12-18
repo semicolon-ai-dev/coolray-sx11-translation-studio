@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geely Coolray L (SX11-A5) — Cockpit Translation Studio &amp; Compatibility Inspector</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-badge">SX11-A5</div>
+        <div>
+          <h1 class="brand-title">Geely Coolray L Cockpit Translation Studio</h1>
+          <p class="brand-subtitle">2025 Coolray L / Binyue L &bull; Flyme Auto 1.8.1 &bull; Infineon TRAVEO T2G CYT3DL</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-chips">
+          <span class="chip chip-cyan">4 MB Code Flash</span>
+          <span class="chip chip-slate">317 Strings Mapped</span>
+          <span class="chip chip-amber">25 Preview / 292 Pro Pack</span>
+        </div>
+
+        <div class="lang-switcher" role="group" aria-label="Cluster display language">
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn active" data-lang="fr-ascii">FR ASCII</button>
+          <button type="button" class="lang-btn" data-lang="fr-nfd">FR NFD</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Studio sections">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="simulator">
+        <span class="tab-index">01</span> Cockpit Preview &amp; Font Sandbox
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="coverage">
+        <span class="tab-index">02</span> 317-String Coverage Map
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="inspector">
+        <span class="tab-index">03</span> Dump Compatibility Inspector
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="readiness">
+        <span class="tab-index">04</span> Flyme Auto 1.8.1 Readiness
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: Live 1920x480 Cockpit Simulator & French Font Sandbox -->
+      <section id="tab-simulator" class="tab-panel active" role="tabpanel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Live 1920&times;480 Digital Cluster Preview</h2>
+            <p class="muted">
+              Simulated SX11-A5 instrument cluster running the <strong>25 unlocked demo strings</strong>
+              (15 core menus + 10 safety warnings). Switch languages above to compare CYT3DL-safe French rendering.
+            </p>
+          </div>
+          <div class="controls-inline">
+            <div class="segmented" role="group" aria-label="Cluster screen mode">
+              <button type="button" class="seg-btn active" data-screen="trip">Trip</button>
+              <button type="button" class="seg-btn" data-screen="settings">Settings</button>
+              <button type="button" class="seg-btn" data-screen="warning">Warning Popup</button>
+            </div>
+            <button type="button" id="themeToggleBtn" class="btn btn-secondary">Theme: Night</button>
+          </div>
+        </div>
+
+        <!-- Scaled 4:1 Cluster Frame -->
+        <div class="cluster-outer">
+          <div id="clusterScreen" class="cluster-screen cluster-night">
+            <!-- Top status strip -->
+            <div class="cluster-top-strip">
+              <div class="cluster-tell-tales">
+                <span class="telltale active-green">AUTO HOLD</span>
+                <span class="telltale active-cyan">EPS</span>
+                <span class="telltale" id="warnTellTale">!</span>
+              </div>
+              <div class="rpm-bar-wrap">
+                <div class="rpm-labels">
+                  <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span class="rpm-red">7 &times;1000 r/min</span>
+                </div>
+                <div id="rpmSegments" class="rpm-segments" aria-label="RPM gauge"></div>
+              </div>
+              <div class="cluster-top-meta">
+                <span id="clusterTemp">24&deg;C</span>
+                <span class="cluster-clock">18:42</span>
+              </div>
+            </div>
+
+            <!-- Main 3-column 1920x480 layout -->
+            <div class="cluster-body">
+              <!-- Left: Speed + Gear -->
+              <div class="cluster-left">
+                <div class="speed-group">
+                  <div id="clusterSpeed" class="speed-value">84</div>
+                  <div class="speed-unit">km/h</div>
+                </div>
+                <div class="gear-strip" id="clusterGears">
+                  <span>P</span><span>R</span><span>N</span><span class="active">D</span>
+                </div>
+              </div>
+
+              <!-- Center: Vehicle / ADAS lane card -->
+              <div class="cluster-center">
+                <div class="adas-road">
+                  <div class="lane-line lane-left"></div>
+                  <div class="lane-line lane-right"></div>
+                  <div class="car-silhouette"></div>
+                  <div class="adas-pill" id="clusterModePill">ECO</div>
+                </div>
+                <div class="cluster-bottom-odo">
+                  <span id="lblOdo" class="cluster-dim-label">Kilometrage total</span>
+                  <span class="cluster-mono">12 486 km</span>
+                </div>
+              </div>
+
+              <!-- Right: Dynamic Screen Area (Trip / Settings / Warning) -->
+              <div class="cluster-right" id="clusterRightPane"></div>
+            </div>
+
+            <!-- Bottom bars -->
+            <div class="cluster-bottom-strip">
+              <div class="mini-bar-block">
+                <span class="mini-bar-label">C</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill fill-cyan" style="width: 48%"></div></div>
+                <span class="mini-bar-label">H</span>
+              </div>
+              <div class="cluster-footer-hint" id="clusterFooterHint"></div>
+              <div class="mini-bar-block">
+                <span class="mini-bar-label">E</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill fill-amber" style="width: 68%"></div></div>
+                <span class="mini-bar-label">F</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cluster Controls Bar -->
+        <div class="card sim-controls">
+          <div class="control-item">
+            <label for="speedSlider">Speed: <strong id="speedVal">84</strong> km/h</label>
+            <input type="range" id="speedSlider" min="0" max="220" value="84" />
+          </div>
+          <div class="control-item">
+            <label for="rpmSlider">Engine RPM: <strong id="rpmVal">2600</strong></label>
+            <input type="range" id="rpmSlider" min="700" max="7000" step="100" value="2600" />
+          </div>
+          <div class="control-item">
+            <label>Gear</label>
+            <div class="segmented" id="gearControls">
+              <button type="button" class="seg-btn" data-gear="P">P</button>
+              <button type="button" class="seg-btn" data-gear="R">R</button>
+              <button type="button" class="seg-btn" data-gear="N">N</button>
+              <button type="button" class="seg-btn active" data-gear="D">D</button>
+            </div>
+          </div>
+          <div class="control-item warning-picker-wrap">
+            <label for="warningSelect">Preview Warning (10 Unlocked of 185)</label>
+            <div class="warning-picker-row">
+              <select id="warningSelect"></select>
+              <button type="button" id="nextWarningBtn" class="btn btn-secondary btn-sm">Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive CYT3DL French Font Sandbox -->
+        <div class="card sandbox-card">
+          <div class="sandbox-header">
+            <div>
+              <h3>CYT3DL French Diacritics &amp; Glyph Compatibility Tester</h3>
+              <p class="muted">
+                Stock SX11-A5 Chinese Code Flash fonts contain <strong>all 95 printable ASCII characters</strong>
+                and <strong>15 combining marks (U+0300&ndash;U+0328)</strong>, but <strong>0 precomposed French accented glyphs</strong>
+                and <strong>0 ligatures (œ/æ)</strong>. Test any French string below:
+              </p>
+            </div>
+            <div class="preset-pills">
+              <button type="button" class="pill-btn" data-preset="Température moteur élevée">Température moteur élevée</button>
+              <button type="button" class="pill-btn" data-preset="Frein à main serré">Frein à main serré</button>
+              <button type="button" class="pill-btn" data-preset="L'été à Noël — Cœur système">L'été à Noël — Cœur</button>
+              <button type="button" class="pill-btn" data-preset="Vérifiez le refroidissement">Vérifiez le refroidissement</button>
+            </div>
+          </div>
+
+          <div class="sandbox-input-row">
+            <textarea id="sandboxInput" rows="2" placeholder="Type any French cockpit string to audit against CYT3DL font tables...">Température moteur élevée — Cœur système</textarea>
+          </div>
+
+          <div class="sandbox-grid" id="sandboxResults"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 317-String Coverage Map -->
+      <section id="tab-coverage" class="tab-panel" role="tabpanel">
+        <div class="panel-header-row">
+          <div>
+            <h2>317-String Firmware Coverage Map</h2>
+            <p class="muted">
+              Complete index of all <strong>132 Core UI entries</strong> and <strong>185 Warning records</strong> mapped from
+              CYT3DL Code Flash (<code class="mono">0x103A426C..0x103A8CF0</code>). Only 25 showcase translations are
+              included in this public preview; the other 292 FR/EN strings are physically omitted from the bundle.
+            </p>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">Core UI Strings</span>
+            <strong class="kpi-value">132</strong>
+            <span class="kpi-sub">ZH1 / ZH2 / EN tables</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Cockpit Warnings</span>
+            <strong class="kpi-value">185</strong>
+            <span class="kpi-sub">ZH3 20-byte records</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Stock EN Gaps</span>
+            <strong class="kpi-value amber-text">9</strong>
+            <span class="kpi-sub">5 Chinese + 4 empty in stock</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Public Preview Status</span>
+            <strong class="kpi-value cyan-text">25 / 317</strong>
+            <span class="kpi-sub">292 delivered in full pack</span>
+          </div>
+        </div>
+
+        <div class="card table-toolbar">
+          <div class="filter-pills" id="coverageFilters">
+            <button type="button" class="pill-btn active" data-filter="all">All 317</button>
+            <button type="button" class="pill-btn" data-filter="unlocked">Unlocked Demo (25)</button>
+            <button type="button" class="pill-btn" data-filter="core">Core 132</button>
+            <button type="button" class="pill-btn" data-filter="warnings">Warnings 185</button>
+            <button type="button" class="pill-btn" data-filter="en_missing">Stock EN Gaps (9)</button>
+          </div>
+          <input type="search" id="coverageSearch" class="search-input" placeholder="Search hex address, #index, Chinese, or preview text..." />
+        </div>
+
+        <div class="card table-card">
+          <div class="table-meta-bar">
+            <span id="coverageCountLabel">Showing 317 of 317 entries</span>
+            <span class="muted">Active French encoding preview: <strong id="coverageFrModeLabel">ASCII-Safe</strong></span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Table</th>
+                  <th>Slot / Ptr</th>
+                  <th>Original Chinese</th>
+                  <th>English</th>
+                  <th>French Preview</th>
+                  <th>Status / Lines</th>
+                </tr>
+              </thead>
+              <tbody id="coverageTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Read-Only Flyme Auto 1.8.1 Dump Compatibility Inspector -->
+      <section id="tab-inspector" class="tab-panel" role="tabpanel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Read-Only Flyme Auto 1.8.1 Dump Compatibility Inspector</h2>
+            <p class="muted">
+              Verify whether your Geely Coolray 2025 (Coolray L) Code Flash dump matches our verified pointer layout
+              or uses a shifted Flyme Auto 1.8.1 revision &mdash; and generate a diagnostic report to request your custom build.
+            </p>
+          </div>
+          <div class="privacy-pill">100% Offline in Browser &bull; Read-Only &bull; Never Uploaded</div>
+        </div>
+
+        <div class="inspector-top-grid">
+          <div class="card dropzone-card" id="dropzone">
+            <input type="file" id="dumpFileInput" accept=".bin,.rom,.dump" hidden />
+            <div class="dropzone-icon">BIN</div>
+            <h3>Drop your <code class="mono">ipk_full_dump.bin</code> here</h3>
+            <p class="muted">Expected size: <strong>4,259,840 bytes</strong> (<code class="mono">0x410000</code>, Infineon CYT3DL Code Flash)</p>
+            <div class="dropzone-actions">
+              <button type="button" id="browseDumpBtn" class="btn btn-primary">Select .bin File</button>
+              <button type="button" id="loadVirtualRefBtn" class="btn btn-secondary">Load Virtual SX11-A5 Demo (Exact Ref)</button>
+              <button type="button" id="loadVirtualShiftBtn" class="btn btn-secondary">Simulate Shifted Flyme 1.8.1 Revision</button>
+            </div>
+            <p class="micro-note">
+              This tool performs read-only structural inspection only. It never modifies, patches, or uploads your firmware dump.
+            </p>
+          </div>
+        </div>
+
+        <!-- Results Container (populated after inspection) -->
+        <div id="inspectionResults" class="inspection-results hidden">
+          <div class="card status-banner" id="inspectionBanner">
+            <div>
+              <div class="status-kicker" id="inspectionKicker">COMPATIBILITY STATUS</div>
+              <h3 id="inspectionTitle">Exact Reference Match</h3>
+              <p id="inspectionSummary" class="muted"></p>
+            </div>
+            <div class="badge-lg" id="inspectionBadge">VERIFIED</div>
+          </div>
+
+          <!-- 4 MB Memory Map Bar -->
+          <div class="card">
+            <div class="card-head-inline">
+              <h3>CYT3DL 4 MB Code Flash Map (<code class="mono">0x10000000&ndash;0x1040FFFF</code>)</h3>
+              <span class="mono muted" id="memoryHeadroomLabel">421,888 bytes free tail</span>
+            </div>
+            <div class="mem-bar" aria-label="Code Flash memory layout">
+              <div class="mem-seg mem-fbl" style="width: 6.1%" title="FBL Bootloader 0x10000000..0x1003FFFF (256 KB)"><span>FBL</span></div>
+              <div class="mem-seg mem-cm0" style="width: 6.1%" title="Cortex-M0+ Boot 0x10040000..0x1007FFFF (256 KB)"><span>CM0+</span></div>
+              <div class="mem-seg mem-cm7" style="width: 77.2%" title="Cortex-M7 App &amp; Original Tables 0x10080000..0x103A8DE6"><span>CM7 App + UTF-16LE Tables</span></div>
+              <div class="mem-seg mem-payload" id="memPayloadSeg" style="width: 0.6%" title="Estimated Full 317-String FR/EN Payload (~25 KB)"></div>
+              <div class="mem-seg mem-free" style="width: 10.0%" title="Free 0xFF Tail Space (~421 KB available)"><span>0xFF Free</span></div>
+            </div>
+            <div class="mem-legend">
+              <span><i class="dot dot-fbl"></i> Bootloader (256 KB)</span>
+              <span><i class="dot dot-cm0"></i> CM0+ (256 KB)</span>
+              <span><i class="dot dot-cm7"></i> CM7 App + Strings (~3.25 MB)</span>
+              <span><i class="dot dot-payload"></i> Est. Full FR/EN Pack (~25 KB)</span>
+              <span><i class="dot dot-free"></i> Free <code class="mono">0xFF</code> Tail</span>
+            </div>
+          </div>
+
+          <div class="inspector-detail-grid">
+            <div class="card">
+              <h3>Dump Telemetry</h3>
+              <dl class="kv-list" id="telemetryList"></dl>
+            </div>
+
+            <div class="card">
+              <h3 id="anchorCardTitle">Pointer Anchor Verification</h3>
+              <div id="anchorCheckContent"></div>
+            </div>
+          </div>
+
+          <!-- Shareable Diagnostic Report -->
+          <div class="card report-card">
+            <div class="card-head-inline">
+              <div>
+                <h3>Shareable Diagnostic Compatibility Report</h3>
+                <p class="muted">Copy and send this report (no binary needed) to confirm exact Flyme Auto 1.8.1 build readiness and quote delivery.</p>
+              </div>
+              <div class="controls-inline">
+                <select id="reportLocaleSelect" aria-label="Requested language">
+                  <option value="French (FR)">Target: French (FR)</option>
+                  <option value="English (EN)">Target: English (EN)</option>
+                  <option value="French + English (FR/EN)">Target: FR + EN Dual Pack</option>
+                </select>
+                <select id="reportModeSelect" aria-label="Requested French font mode">
+                  <option value="ASCII-Safe (Recommended)">Font: ASCII-Safe</option>
+                  <option value="NFD Combining (Verify on Bench)">Font: NFD Combining</option>
+                </select>
+                <button type="button" id="copyReportBtn" class="btn btn-primary">Copy Report</button>
+              </div>
+            </div>
+            <pre id="reportOutput" class="report-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Flyme Auto 1.8.1 & Delivery Readiness -->
+      <section id="tab-readiness" class="tab-panel" role="tabpanel">
+        <div class="panel-header-row">
+          <div>
+            <h2>Flyme Auto 1.8.1 &amp; Full Turnkey Delivery Guide</h2>
+            <p class="muted">
+              Transparent engineering checklist covering what is already verified in SX11-A5 research,
+              what is delivered in the full commercial package, and which hardware steps require your vehicle.
+            </p>
+          </div>
+        </div>
+
+        <div class="readiness-grid">
+          <div class="card">
+            <div class="readiness-tag tag-green">Verified Now</div>
+            <h3>1. Architecture &amp; Font Limits</h3>
+            <ul class="clean-list">
+              <li><strong>MCU:</strong> Infineon TRAVEO T2G <code class="mono">CYT3DL</code> (<code class="mono">4,259,840</code> bytes internal Code Flash at <code class="mono">0x10000000</code>).</li>
+              <li><strong>Strings:</strong> All <strong>317 entries</strong> (<code class="mono">132</code> Core + <code class="mono">185</code> Warnings) are uncompressed UTF-16LE with absolute <code class="mono">u32</code> pointers.</li>
+              <li><strong>Boundary Trap Handled:</strong> Entry <code class="mono">131</code> of <code class="mono">ZH1</code>, <code class="mono">ZH2</code>, and <code class="mono">EN</code> is 4 bytes only with no trailing zero; the next table begins immediately at <code class="mono">+4</code>.</li>
+              <li><strong>Free Space:</strong> <code class="mono">421,888</code> bytes of aligned <code class="mono">0xFF</code> tail (<code class="mono">0x103A9000..0x1040FFFF</code>) &mdash; over <strong>16&times;</strong> the space needed for full FR/EN relocation.</li>
+              <li><strong>French Font Discovery:</strong> Precomposed accents (<code class="mono">é è à ç œ</code>) are missing from stock vector fonts. ASCII-Safe renders 100% reliably; NFD combining needs visual bench verification.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="readiness-tag tag-cyan">Included in Full Paid Build</div>
+            <h3>2. Commercial Firmware Package</h3>
+            <ul class="clean-list">
+              <li><strong>Complete 317-String Pack:</strong> All 132 core labels + all 185 safety warnings translated into idiomatic French and/or English (filling all 9 stock EN gaps).</li>
+              <li><strong>Multi-line &amp; Width Calibration:</strong> Every warning matched against <code class="mono">ZH3</code> metadata line counts (<code class="mono">meta[3]</code>) and cluster display widths.</li>
+              <li><strong>Revision-Matched Build:</strong> Adapted to your exact Flyme Auto 1.8.1 SHA-256 and pointer table offsets (even if shifted from <code class="mono">IHU624G</code>).</li>
+              <li><strong>Rasterized UI Masks (~16 items):</strong> Separate plan for graphic labels baked into MCU/NOR images (e.g., <code class="mono">运动</code> Sport, <code class="mono">经济</code> Eco) outside UTF-16LE tables.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="readiness-tag tag-amber">Hardware Step on Your Car</div>
+            <h3>3. Pre-Flash Checks on Flyme Auto 1.8.1</h3>
+            <ul class="clean-list">
+              <li><strong>VHAL Language Test:</strong> Check Android property <code class="mono">IPKINFO_IPK_LANGUAGE_SET</code> via ADB first. On Chinese-locked IPKs, the head unit request is ignored &mdash; which is why overriding <code class="mono">ZH1+ZH2+ZH3</code> in Code Flash is required.</li>
+              <li><strong>Dump &amp; Verify:</strong> Read your unit&rsquo;s 4,259,840-byte Code Flash dump and drop it into <strong>Tab 03</strong> to generate your compatibility report.</li>
+              <li><strong>UDS Write-Back Safety:</strong> Community research has completed full read-only dumps via the <code class="mono">IHU624G</code> gateway, while full 4 MB UDS flashing still requires cautious bench/vehicle validation with backup rollback ready.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card handoff-card">
+          <h3>3-Step Order &amp; Validation Workflow</h3>
+          <div class="steps-row">
+            <div class="step-box">
+              <span class="step-num">1</span>
+              <strong>Test Preview &amp; Font Mode</strong>
+              <p class="muted">Compare French ASCII-Safe vs. NFD in Tab 01 and inspect the 25 unlocked UI/warning samples.</p>
+            </div>
+            <div class="step-box">
+              <span class="step-num">2</span>
+              <strong>Run Read-Only Dump Check</strong>
+              <p class="muted">Drop your Coolray L 2025 <code class="mono">ipk_full_dump.bin</code> into Tab 03 offline and copy the compatibility report.</p>
+            </div>
+            <div class="step-box">
+              <span class="step-num">3</span>
+              <strong>Receive Custom Validated Build</strong>
+              <p class="muted">Send the report back to confirm your exact Flyme Auto 1.8.1 revision and get your custom full 317-string firmware quote &amp; bench plan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Geely Coolray L (SX11-A5) Cockpit Translation Studio &bull; Public Preview Build</span>
+      <span>Read-Only Inspector (100% Client-Side) &bull; Built on CYT3DL Reference Mapping</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
