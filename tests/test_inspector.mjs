@@ -146,12 +146,28 @@ test('Read-only inspector: invalid file size fails cleanly', async () => {
   assert.equal(res.compatibility, 'invalid_size');
 });
 
-test('Static HTML uses strictly relative ./ paths and all referenced assets exist', () => {
+test('Static HTML uses strictly relative ./ local paths and all referenced assets exist', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(refs.length >= 2);
+  const allowedHosts = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
   for (const ref of refs) {
-    assert.ok(ref.startsWith('./'), `Expected relative ./ path, got ${ref}`);
-    assert.ok(fs.existsSync(path.join(ROOT, ref)), `Referenced asset missing: ${ref}`);
+    if (ref.startsWith('https://')) {
+      const host = new URL(ref).hostname;
+      assert.ok(allowedHosts.has(host), `Unexpected external host: ${host}`);
+    } else {
+      assert.ok(ref.startsWith('./'), `Expected relative ./ path, got ${ref}`);
+      assert.ok(fs.existsSync(path.join(ROOT, ref)), `Referenced asset missing: ${ref}`);
+    }
   }
+});
+
+test('Material Design 3 unslop: pure white background, Google Sans, and ZERO CSS gradients', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
+
+  assert.equal(/gradient\s*\(/i.test(css), false, 'Found forbidden CSS gradient in styles.css');
+  assert.ok(html.includes('Google+Sans'), 'Google Sans font link missing from index.html');
+  assert.ok(css.includes('"Google Sans"'), 'Google Sans font family missing from styles.css');
+  assert.ok(/background-color:\s*#ffffff/i.test(css), 'Pure white #ffffff background missing from styles.css');
 });
